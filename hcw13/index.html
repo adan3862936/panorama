@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>逢甲華夏巷東一弄13號 · 現場全景帶看｜勝利室內裝修</title>
+<link rel="stylesheet" href="lib/pannellum.css" />
+<script src="lib/pannellum.js"></script>
+<style>
+  html,body{margin:0;height:100%;background:#000;font-family:"Noto Sans TC","PingFang TC",system-ui,sans-serif;overflow:hidden;}
+  #pano{position:absolute;inset:0;}
+  .topbar{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:10px;
+    padding:10px 14px;background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,0));color:#fff;pointer-events:none;}
+  .topbar .site{font-size:15px;font-weight:700;}
+  .topbar .brand{font-size:11px;opacity:.8;margin-left:auto;}
+  .roombar{position:absolute;bottom:0;left:0;right:0;z-index:5;display:flex;gap:8px;overflow-x:auto;
+    padding:12px 14px 16px 174px;background:linear-gradient(0deg,rgba(0,0,0,.65),rgba(0,0,0,0));}
+  .roombar.noplan{padding-left:14px;}
+  .roombar button{flex:0 0 auto;background:rgba(30,34,42,.85);color:#fff;border:1px solid rgba(255,255,255,.18);
+    border-radius:22px;padding:9px 16px;font-size:14px;font-family:inherit;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}
+  .roombar button.active{background:#e8a33d;color:#1a1205;border-color:#e8a33d;font-weight:700;}
+  .pnlm-hotspot.custom-scene{background:#e8a33d;border-radius:20px;box-shadow:0 2px 8px rgba(0,0,0,.5);}
+  /* 常駐小地圖 */
+  .minimap{position:absolute;left:12px;bottom:70px;z-index:7;width:150px;max-width:40vw;border-radius:10px;
+    overflow:hidden;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.9);background:#f4efe6;line-height:0;}
+  .minimap img{width:100%;display:block;}
+  .mm-dots{position:absolute;inset:0;}
+  .mm-dot{position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;border:1.5px solid #2a2f3a;transform:translate(-50%,-50%);}
+  .mm-dot.current{background:#e8a33d;border-color:#fff;box-shadow:0 0 0 3px rgba(232,163,61,.5);}
+  .mm-tag{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);color:#fff;font-size:10.5px;text-align:center;padding:3px 2px;line-height:1.2;}
+  /* 全螢幕平面圖 */
+  .plan-overlay{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.88);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;}
+  .plan-overlay.show{display:flex;}
+  .ohead{color:#fff;text-align:center;}
+  .ohead b{font-size:18px;display:block;}
+  .ohead span{font-size:13px;color:#cfd3da;}
+  .floor-bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
+  .floor-bar button{background:rgba(30,34,42,.9);color:#fff;border:1px solid rgba(255,255,255,.22);
+    border-radius:20px;padding:7px 16px;font-size:14px;font-family:inherit;cursor:pointer;}
+  .floor-bar button.active{background:#e8a33d;color:#1a1205;border-color:#e8a33d;font-weight:700;}
+  .mm-tag b{color:#e8a33d;}
+  .plan-card{position:relative;display:inline-block;line-height:0;}
+  .plan-card img{max-width:94vw;max-height:78vh;display:block;border-radius:10px;}
+  .plan-close{position:absolute;top:-14px;right:-14px;width:38px;height:38px;border-radius:50%;background:#fff;color:#222;border:none;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.5);z-index:2;}
+  .vmarker{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;}
+  .vmarker .dot{min-width:30px;height:30px;padding:0 6px;border-radius:16px;background:#1f2530;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5);}
+  .vmarker .lbl{font-size:12.5px;font-weight:700;color:#1a1205;background:#fff;padding:2px 9px;border-radius:11px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.35);}
+  .vmarker.current .dot{background:#e8a33d;color:#1a1205;box-shadow:0 0 0 5px rgba(232,163,61,.35),0 2px 8px rgba(0,0,0,.5);}
+  .vmarker.current .lbl{background:#e8a33d;}
+</style>
+</head>
+<body>
+<div id="pano"></div>
+<div class="topbar"><span class="site">逢甲華夏巷東一弄13號</span><span class="brand">勝利室內裝修 · 現場全景帶看</span></div>
+<div class="minimap" id="minimap"><img id="mmImg" src="floorplan-1.png" alt="平面圖" /><div class="mm-dots" id="mmDots"></div><div class="mm-tag" id="mmTag">🗺 點看平面圖</div></div>
+<div class="roombar" id="roombar"><button data-scene="s1">客廳</button><button data-scene="s2">客廳</button><button data-scene="s3">客廳</button><button data-scene="s4">客廳</button><button data-scene="s5">廚房</button><button data-scene="s6">一樓廁所</button><button data-scene="s7">廚房</button><button data-scene="s8">儲藏室</button><button data-scene="s9">儲藏室</button><button data-scene="s10">一樓梯間</button><button data-scene="s11">二樓梯間</button><button data-scene="s12">二樓梯間</button><button data-scene="s13">女兒房</button><button data-scene="s14">主臥</button><button data-scene="s15">女兒房</button><button data-scene="s16">主臥</button><button data-scene="s17">主臥</button><button data-scene="s18">二樓走道</button><button data-scene="s19">二樓走道</button><button data-scene="s20">客臥</button><button data-scene="s21">二樓浴室</button><button data-scene="s22">二樓後陽台</button><button data-scene="s23">客臥</button><button data-scene="s24">二樓後陽台</button><button data-scene="s25">頂樓</button><button data-scene="s26">頂樓</button><button data-scene="s27">頂樓</button><button data-scene="s28">頂樓</button><button data-scene="s29">頂樓</button><button data-scene="s30">頂樓</button><button data-scene="s31">庭院</button><button data-scene="s32">庭院</button><button data-scene="s33">庭院</button><button data-scene="s34">庭院</button><button data-scene="s35">庭院</button><button data-scene="s36">庭院</button><button data-scene="s37">庭院</button><button data-scene="s38">庭院</button><button data-scene="s39">庭院</button><button data-scene="s40">庭院</button></div>
+<div class="plan-overlay" id="planOverlay">
+  <div class="ohead"><b>逢甲華夏巷東一弄13號</b><span>點平面圖上的標籤，進入各空間</span></div>
+  <div class="floor-bar" id="floorBar"></div>
+  <div class="plan-card" id="planCard"><button class="plan-close" id="planClose">×</button><img id="planImg" src="floorplan-1.png" alt="平面圖" /></div>
+</div>
+<script>
+  var TOUR = {"default":{"firstScene":"s1","sceneFadeDuration":700,"autoLoad":true,"friction":0.15},"scenes":{"s1":{"title":"客廳","type":"equirectangular","panorama":"images/s1.jpg","autoLoad":true,"hotSpots":[{"pitch":-1.2762743236460692,"yaw":-54.75722778980354,"type":"info","text":"室內大門更換新的硫化銅門（含電子鎖）"},{"pitch":5.165253039207947,"yaw":2.6368287969523223,"type":"info","text":"全室的窗戶都要更新，包框處理"},{"pitch":4.87563993202293,"yaw":27.176043035870826,"type":"info","text":"全室面刷百合白"},{"pitch":-58.36201639101277,"yaw":28.681387724062812,"type":"info","text":"地面鋪木地板"},{"pitch":12.930739060542662,"yaw":104.14223714810939,"type":"info","text":"此面後續為全部系統櫃，油漆只刷從天花板下來 40 公分"},{"pitch":3.1546380633380506,"yaw":-143.8794235229898,"type":"info","text":"全室的窗戶都要更新，包框處理"}]},"s2":{"title":"客廳","type":"equirectangular","panorama":"images/s2.jpg","autoLoad":true,"hotSpots":[{"pitch":5.413145948680153,"yaw":163.67800088362182,"type":"info","text":"一樓總電箱與弱電箱設置處"}]},"s3":{"title":"客廳","type":"equirectangular","panorama":"images/s3.jpg","autoLoad":true,"hotSpots":[]},"s4":{"title":"客廳","type":"equirectangular","panorama":"images/s4.jpg","autoLoad":true,"hotSpots":[]},"s5":{"title":"廚房","type":"equirectangular","panorama":"images/s5.jpg","autoLoad":true,"hotSpots":[{"pitch":14.939701522910129,"yaw":14.42660722961098,"type":"info","text":"木作裝潢封板，全室刷百合白"},{"pitch":1.4388793429241087,"yaw":78.60314651749475,"type":"info","text":"廚房門改為滑門"},{"pitch":-21.03184391923333,"yaw":-111.01524834266183,"type":"info","text":"舊廚具全部拆除更新"},{"pitch":13.05309522771983,"yaw":-41.61670659934043,"type":"info","text":"此窗口封窗"},{"pitch":5.869337317870584,"yaw":-133.92625658131928,"type":"info","text":"這一窗要把窗戶的寬度改小，窗台的高度也拉高。預計改為距離右邊的牆面 65 公分，高度再往上拉高到窗台高 100 公分左右。"},{"pitch":-0.25279542922230636,"yaw":-173.02470264898807,"type":"info","text":"更換為三合一門"}]},"s6":{"title":"一樓廁所","type":"equirectangular","panorama":"images/s6.jpg","autoLoad":true,"hotSpots":[{"pitch":-22.731285060358765,"yaw":-91.57441654916514,"type":"info","text":"一樓的廁所全部重做，管線照原來的位置去配置。熱水管視情況做更新"},{"pitch":-50.69441476841799,"yaw":-18.641131505570517,"type":"info","text":"浴缸打除"},{"pitch":-55.986484795729666,"yaw":110.5339534779422,"type":"info","text":"地面貼 30×30 公分的地磚"},{"pitch":-2.9000535493920214,"yaw":140.08822069073645,"type":"info","text":"牆面貼 30×60 的牆磚"}]},"s7":{"title":"廚房","type":"equirectangular","panorama":"images/s7.jpg","autoLoad":true,"hotSpots":[]},"s8":{"title":"儲藏室","type":"equirectangular","panorama":"images/s8.jpg","autoLoad":true,"hotSpots":[{"pitch":-55.9169004307582,"yaw":124.54533507107065,"type":"info","text":"原木地板拆除"},{"pitch":-25.777457627151982,"yaw":160.20639002608033,"type":"info","text":"此處有壁癌，需打除見底，重新處理"},{"pitch":2.2360081432735606,"yaw":122.63490107710088,"type":"info","text":"窗簾拆除、窗戶重新包框處理"},{"pitch":-4.996062550970323,"yaw":167.2390991627312,"type":"info","text":"窗簾拆除、窗戶重新包框處理"},{"pitch":19.546657034246955,"yaw":153.8244436777887,"type":"info","text":"全室面刷百合白"},{"pitch":6.059895957627551,"yaw":-15.89484372478762,"type":"info","text":"房間門拆除，更換為後置門"}]},"s9":{"title":"儲藏室","type":"equirectangular","panorama":"images/s9.jpg","autoLoad":true,"hotSpots":[]},"s10":{"title":"一樓梯間","type":"equirectangular","panorama":"images/s10.jpg","autoLoad":true,"hotSpots":[]},"s11":{"title":"二樓梯間","type":"equirectangular","panorama":"images/s11.jpg","autoLoad":true,"hotSpots":[{"pitch":-9.363035538991262,"yaw":98.56958133630519,"type":"info","text":"樓梯扶手拆除更新"},{"pitch":20.819571441112593,"yaw":65.60776252148048,"type":"info","text":"牆面壁癌重新處理"}]},"s12":{"title":"二樓梯間","type":"equirectangular","panorama":"images/s12.jpg","autoLoad":true,"hotSpots":[{"pitch":24.393306387758095,"yaw":9.810052244047208,"type":"info","text":"廁所外牆壁癌處理"},{"pitch":-3.594456058314266,"yaw":-30.56513783786773,"type":"info","text":"二樓樓梯口增加滑門"},{"pitch":-6.196840104364301,"yaw":-62.6737957272308,"type":"info","text":"缺口用格柵處理"}]},"s13":{"title":"女兒房","type":"equirectangular","panorama":"images/s13.jpg","autoLoad":true,"hotSpots":[{"pitch":11.860184584850604,"yaw":-2.1328408850101943,"type":"info","text":"窗戶拆除，重新包框"},{"pitch":12.78592989831192,"yaw":106.89398853424055,"type":"info","text":"窗戶拆除，重新包框"},{"pitch":11.910739118475709,"yaw":-62.593406277833424,"type":"info","text":"全室面刷百合白"},{"pitch":8.773259697562466,"yaw":-103.50715668313671,"type":"info","text":"房間門更換為後置門"},{"pitch":-31.65239147178294,"yaw":-92.96037603590918,"type":"info","text":"全室鋪木地板"},{"pitch":-13.111062693086108,"yaw":-81.96951573651717,"type":"info","text":"設置厚度 5 公分的床頭背板，高度 100 公分"}]},"s14":{"title":"主臥","type":"equirectangular","panorama":"images/s14.jpg","autoLoad":true,"hotSpots":[{"pitch":3.451318688939768,"yaw":12.849596340138527,"type":"info","text":"窗簾、窗戶及鐵窗全部拆除，改用包框處理，設置新的落地窗"},{"pitch":16.6169011720462,"yaw":128.73598680600045,"type":"info","text":"窗簾、窗戶及鐵窗拆除，重新包框"},{"pitch":15.136549604640965,"yaw":-129.79026461734404,"type":"info","text":"全是面刷百合白"},{"pitch":41.405725927435405,"yaw":-170.11762159684264,"type":"info","text":"全室平釘天花板"},{"pitch":-60.07785289219578,"yaw":147.8424061613687,"type":"info","text":"全室鋪木地板"}]},"s15":{"title":"女兒房","type":"equirectangular","panorama":"images/s15.jpg","autoLoad":true,"hotSpots":[]},"s16":{"title":"主臥","type":"equirectangular","panorama":"images/s16.jpg","autoLoad":true,"hotSpots":[]},"s17":{"title":"主臥","type":"equirectangular","panorama":"images/s17.jpg","autoLoad":true,"hotSpots":[]},"s18":{"title":"二樓走道","type":"equirectangular","panorama":"images/s18.jpg","autoLoad":true,"hotSpots":[{"pitch":-40.74345008953469,"yaw":-144.69518874753288,"type":"info","text":"地面鋪木地板"},{"pitch":2.519086621800788,"yaw":-138.63425811427985,"type":"info","text":"更換新的三合一門，高度是 210 公分，上面多的缺口疊磚補起來"}]},"s19":{"title":"二樓走道","type":"equirectangular","panorama":"images/s19.jpg","autoLoad":true,"hotSpots":[]},"s20":{"title":"客臥","type":"equirectangular","panorama":"images/s20.jpg","autoLoad":true,"hotSpots":[]},"s21":{"title":"二樓浴室","type":"equirectangular","panorama":"images/s21.jpg","autoLoad":true,"hotSpots":[{"pitch":8.913104920226377,"yaw":171.04282803599975,"type":"info","text":"二樓廁所重新打除重做，衛浴配置與原來的位置一樣。"},{"pitch":35.45434022788512,"yaw":-110.47571686593358,"type":"info","text":"廁所牆磚貼 30×60 公分，防水做到高度 180 公分"},{"pitch":-56.335912809892996,"yaw":146.37323598317883,"type":"info","text":"地面貼 30×30 公分的防滑地磚"},{"pitch":47.02557800876464,"yaw":143.77932216643097,"type":"info","text":"天花板高度約為 240 公分"},{"pitch":28.619843499280897,"yaw":107.09924016223644,"type":"info","text":"窗戶拆除、更新、包框處理"}]},"s22":{"title":"二樓後陽台","type":"equirectangular","panorama":"images/s22.jpg","autoLoad":true,"hotSpots":[]},"s23":{"title":"客臥","type":"equirectangular","panorama":"images/s23.jpg","autoLoad":true,"hotSpots":[{"pitch":8.820902256878519,"yaw":117.75886826017496,"type":"info","text":"窗戶及鐵窗拆除，包框處理"},{"pitch":5.364061483708324,"yaw":177.44740946850743,"type":"info","text":"窗戶及鐵窗拆除，包框處理"},{"pitch":-10.839376209036098,"yaw":-98.83160139380772,"type":"info","text":"床頭背板厚度 5 公分，高度 100 公分"},{"pitch":4.229153098977026,"yaw":-70.14024984495296,"type":"info","text":"房間門拆除，改為後置門"},{"pitch":63.20806425151034,"yaw":-171.45052573634325,"type":"info","text":"天花板平頂"}]},"s24":{"title":"二樓後陽台","type":"equirectangular","panorama":"images/s24.jpg","autoLoad":true,"hotSpots":[{"pitch":-42.63938943818963,"yaw":155.51985400104297,"type":"info","text":"二樓後陽台地面敲除，重鋪六角磚"},{"pitch":2.6149390639378374,"yaw":-163.55922212964788,"type":"info","text":"原鐵梯拆除，改為旋轉梯"},{"pitch":3.1581806903607683,"yaw":155.81788519763236,"type":"info","text":"二樓後陽台，鋁窗包覆"},{"pitch":2.0444849581745657,"yaw":-85.11578685690444,"type":"info","text":"更換為三合一門"}]},"s25":{"title":"頂樓","type":"equirectangular","panorama":"images/s25.jpg","autoLoad":true,"hotSpots":[{"pitch":-17.63640134585763,"yaw":-15.46448240503577,"type":"info","text":"舊女兒牆拆除，重新疊磚，高度 90 公分"},{"pitch":-15.999745054927283,"yaw":-145.38136678011716,"type":"info","text":"新增套房位置"},{"pitch":-11.025922191556404,"yaw":-163.6163036324581,"type":"info","text":"新建廁所位置、廁所疊磚"}]},"s26":{"title":"頂樓","type":"equirectangular","panorama":"images/s26.jpg","autoLoad":true,"hotSpots":[]},"s27":{"title":"頂樓","type":"equirectangular","panorama":"images/s27.jpg","autoLoad":true,"hotSpots":[{"pitch":-4.7663353959506,"yaw":175.87569762074915,"type":"info","text":"多增加一顆水塔"}]},"s28":{"title":"頂樓","type":"equirectangular","panorama":"images/s28.jpg","autoLoad":true,"hotSpots":[{"pitch":-59.86705425329134,"yaw":-82.34411274444078,"type":"info","text":"原來水塔旁邊多增加一顆水塔"},{"pitch":-37.15698021322374,"yaw":94.88951589850559,"type":"info","text":"外地面 PU 防水處理"},{"pitch":43.928358605779486,"yaw":86.46766238566612,"type":"info","text":"頂面遮雨棚重新隔熱"}]},"s29":{"title":"頂樓","type":"equirectangular","panorama":"images/s29.jpg","autoLoad":true,"hotSpots":[]},"s30":{"title":"頂樓","type":"equirectangular","panorama":"images/s30.jpg","autoLoad":true,"hotSpots":[]},"s31":{"title":"庭院","type":"equirectangular","panorama":"images/s31.jpg","autoLoad":true,"hotSpots":[{"pitch":-11.290398943393402,"yaw":-9.068479967328472,"type":"info","text":"大門拆除，更換新的庭院門"},{"pitch":33.5985554432024,"yaw":-2.589310979880562,"type":"info","text":"門樑泥作重新抹平"},{"pitch":-4.753794731317377,"yaw":32.33868182460135,"type":"info","text":"外圍牆面刷石頭漆"},{"pitch":-63.01640172620451,"yaw":138.7621541801184,"type":"info","text":"入口設置飛踏石"},{"pitch":3.2161972520924897,"yaw":160.11420194093776,"type":"info","text":"更換新的硫化銅門，含電子鎖"},{"pitch":8.903837669238527,"yaw":-162.65481026508033,"type":"info","text":"建物勾縫抹平，面刷石頭漆"},{"pitch":-19.37519348913558,"yaw":-100.17751012101212,"type":"info","text":"舊的植栽雜草清除"}]},"s32":{"title":"庭院","type":"equirectangular","panorama":"images/s32.jpg","autoLoad":true,"hotSpots":[{"pitch":-21.2797676642857,"yaw":-147.63877014775997,"type":"info","text":"設置新的化糞池，並且預留外接汙水管"}]},"s33":{"title":"庭院","type":"equirectangular","panorama":"images/s33.jpg","autoLoad":true,"hotSpots":[]},"s34":{"title":"庭院","type":"equirectangular","panorama":"images/s34.jpg","autoLoad":true,"hotSpots":[{"pitch":-43.46343065789032,"yaw":-84.62553423165414,"type":"info","text":"此入口要設置格柵型的滑門含防蚊紗網"}]},"s35":{"title":"庭院","type":"equirectangular","panorama":"images/s35.jpg","autoLoad":true,"hotSpots":[{"pitch":40.000749616464745,"yaw":-125.04314637590495,"type":"info","text":"設置遮雨棚"}]},"s36":{"title":"庭院","type":"equirectangular","panorama":"images/s36.jpg","autoLoad":true,"hotSpots":[{"pitch":22.018407260140087,"yaw":-46.18268818665585,"type":"info","text":"熱水器更新並設置抽煙設備及靜電機"},{"pitch":11.30613206776388,"yaw":-20.237541385621594,"type":"info","text":"鐵窗拆除窗戶重新施作"},{"pitch":0.917021294712074,"yaw":-9.379013293373582,"type":"info","text":"更換新的三合一門"},{"pitch":21.172699532096548,"yaw":4.819566090709399,"type":"info","text":"設置新的遮雨棚"},{"pitch":12.83064335858564,"yaw":23.49191902589331,"type":"info","text":"牆面上設置鋁格柵，並有防蚊紗窗"}]},"s37":{"title":"庭院","type":"equirectangular","panorama":"images/s37.jpg","autoLoad":true,"hotSpots":[]},"s38":{"title":"庭院","type":"equirectangular","panorama":"images/s38.jpg","autoLoad":true,"hotSpots":[]},"s39":{"title":"庭院","type":"equirectangular","panorama":"images/s39.jpg","autoLoad":true,"hotSpots":[]},"s40":{"title":"庭院","type":"equirectangular","panorama":"images/s40.jpg","autoLoad":true,"hotSpots":[]}}};
+  var VM = {"floors":[{"id":"f1","name":"1F","image":"floorplan-1.png"},{"id":"f2","name":"2F","image":"floorplan-2.png"},{"id":"f3","name":"3F","image":"floorplan-3.png"}],"markers":[{"sceneId":"s1","x":0.3798342673755808,"y":0.4195423272914048,"floorId":"f1"},{"sceneId":"s2","x":0.36879819897494853,"y":0.5371909763053675,"floorId":"f1"},{"sceneId":"s3","x":0.4374670690233271,"y":0.34860711244475084,"floorId":"f1"},{"sceneId":"s4","x":0.5134933180054606,"y":0.31054431423435114,"floorId":"f1"},{"sceneId":"s5","x":0.566221200364037,"y":0.5735236473243853,"floorId":"f1"},{"sceneId":"s6","x":0.4828375724481487,"y":0.5839044104726762,"floorId":"f1"},{"sceneId":"s7","x":0.6483785984576328,"y":0.5198897043915494,"floorId":"f1"},{"sceneId":"s8","x":0.6214015423671984,"y":0.3780192746982415,"floorId":"f1"},{"sceneId":"s9","x":0.664319586147435,"y":0.31919495019126015,"floorId":"f1"},{"sceneId":"s10","x":0.5061359390717057,"y":0.49220766932944054,"floorId":"f1"},{"sceneId":"s11","x":0.5000047899602433,"y":0.7171242042090751,"floorId":"f2"},{"sceneId":"s12","x":0.5539589021411122,"y":0.7102036954435479,"floorId":"f2"},{"sceneId":"s13","x":0.2841883412367677,"y":0.6582998797020937,"floorId":"f2"},{"sceneId":"s14","x":0.3222014657278345,"y":0.3261154589567874,"floorId":"f2"},{"sceneId":"s15","x":0.3749293480864109,"y":0.5873646648554398,"floorId":"f2"},{"sceneId":"s16","x":0.39209656559850553,"y":0.31054431423435114,"floorId":"f2"},{"sceneId":"s17","x":0.4828375724481487,"y":0.32438533176540557,"floorId":"f2"},{"sceneId":"s18","x":0.5024572496048283,"y":0.5441114850708947,"floorId":"f2"},{"sceneId":"s19","x":0.6189490827226134,"y":0.5354608491139856,"floorId":"f2"},{"sceneId":"s20","x":0.7256310772620588,"y":0.2430693537704608,"floorId":"f2"},{"sceneId":"s21","x":0.610365473966566,"y":0.665220388467621,"floorId":"f2"},{"sceneId":"s22","x":0.7648704315754179,"y":0.6929024235297297,"floorId":"f2"},{"sceneId":"s23","x":0.6471523686353403,"y":0.3036238054688239,"floorId":"f2"},{"sceneId":"s24","x":0.7660966613977104,"y":0.5527621210278036,"floorId":"f2"},{"sceneId":"s25","x":0.2412702974565311,"y":0.2967032967032967,"floorId":"f3"},{"sceneId":"s26","x":0.514719547827753,"y":0.6686806428503845,"floorId":"f3"},{"sceneId":"s27","x":0.31729654643866456,"y":0.6479191165538029,"floorId":"f3"},{"sceneId":"s28","x":0.7660966613977104,"y":0.3088141870429693,"floorId":"f3"},{"sceneId":"s29","x":0.664319586147435,"y":0.4645256342673317,"floorId":"f3"},{"sceneId":"s30","x":0.6545097475690952,"y":0.6409986077882757,"floorId":"f3"},{"sceneId":"s31","x":0.24862767639028596,"y":0.28113215198086045,"floorId":"f1"},{"sceneId":"s32","x":0.2314604588781913,"y":0.6358082262141302,"floorId":"f1"},{"sceneId":"s33","x":0.37615557790870335,"y":0.18770528364624306,"floorId":"f1"},{"sceneId":"s34","x":0.6765818843703597,"y":0.18770528364624306,"floorId":"f1"},{"sceneId":"s35","x":0.5355654548067251,"y":0.18770528364624306,"floorId":"f1"},{"sceneId":"s36","x":0.734214686018106,"y":0.7153940770176933,"floorId":"f1"},{"sceneId":"s37","x":0.7354409158403985,"y":0.3797494018896233,"floorId":"f1"},{"sceneId":"s38","x":0.4031326339991378,"y":0.7153940770176933,"floorId":"f1"},{"sceneId":"s39","x":0.540470374095895,"y":0.7153940770176933,"floorId":"f1"},{"sceneId":"s40","x":0.2952244096374,"y":0.7153940770176933,"floorId":"f1"}],"rooms":[{"id":"s1","name":"客廳"},{"id":"s2","name":"客廳"},{"id":"s3","name":"客廳"},{"id":"s4","name":"客廳"},{"id":"s5","name":"廚房"},{"id":"s6","name":"一樓廁所"},{"id":"s7","name":"廚房"},{"id":"s8","name":"儲藏室"},{"id":"s9","name":"儲藏室"},{"id":"s10","name":"一樓梯間"},{"id":"s11","name":"二樓梯間"},{"id":"s12","name":"二樓梯間"},{"id":"s13","name":"女兒房"},{"id":"s14","name":"主臥"},{"id":"s15","name":"女兒房"},{"id":"s16","name":"主臥"},{"id":"s17","name":"主臥"},{"id":"s18","name":"二樓走道"},{"id":"s19","name":"二樓走道"},{"id":"s20","name":"客臥"},{"id":"s21","name":"二樓浴室"},{"id":"s22","name":"二樓後陽台"},{"id":"s23","name":"客臥"},{"id":"s24","name":"二樓後陽台"},{"id":"s25","name":"頂樓"},{"id":"s26","name":"頂樓"},{"id":"s27","name":"頂樓"},{"id":"s28","name":"頂樓"},{"id":"s29","name":"頂樓"},{"id":"s30","name":"頂樓"},{"id":"s31","name":"庭院"},{"id":"s32","name":"庭院"},{"id":"s33","name":"庭院"},{"id":"s34","name":"庭院"},{"id":"s35","name":"庭院"},{"id":"s36","name":"庭院"},{"id":"s37","name":"庭院"},{"id":"s38","name":"庭院"},{"id":"s39","name":"庭院"},{"id":"s40","name":"庭院"}]};
+  var viewer = pannellum.viewer('pano', TOUR);
+  var bar = document.getElementById('roombar');
+  function syncActive(){var cur=viewer.getScene();[].forEach.call(bar.children,function(b){b.classList.toggle('active',b.getAttribute('data-scene')===cur);});markCurrent();}
+  [].forEach.call(bar.children,function(b){b.onclick=function(){viewer.loadScene(b.getAttribute('data-scene'));};});
+  function floorOfScene(sid){for(var i=0;i<VM.markers.length;i++){if(VM.markers[i].sceneId===sid)return VM.markers[i].floorId;}return null;}
+  function markCurrent(){var cur=viewer.getScene();
+    [].forEach.call(document.querySelectorAll('.vmarker'),function(m){m.classList.toggle('current',m.getAttribute('data-scene')===cur);});
+    [].forEach.call(document.querySelectorAll('.mm-dot'),function(m){m.classList.toggle('current',m.getAttribute('data-scene')===cur);});}
+  if(VM.floors && VM.floors.length){
+    var card=document.getElementById('planCard'),ov=document.getElementById('planOverlay'),mmDots=document.getElementById('mmDots');
+    var planImg=document.getElementById('planImg'),mmImg=document.getElementById('mmImg'),mmTag=document.getElementById('mmTag');
+    var floorBar=document.getElementById('floorBar');
+    var shownFloor=null;              // 大平面圖目前顯示哪層
+    var multi=VM.floors.length>1;
+
+    // 只畫某一層的標籤（大圖可點、小地圖不可點）
+    function renderFloor(fid){
+      shownFloor=fid;
+      var fl=null; for(var i=0;i<VM.floors.length;i++){if(VM.floors[i].id===fid)fl=VM.floors[i];}
+      if(!fl) return;
+      planImg.src=fl.image;
+      [].forEach.call(card.querySelectorAll('.vmarker'),function(m){m.remove();});
+      VM.markers.filter(function(mk){return mk.floorId===fid;}).forEach(function(mk){
+        var idx=-1; for(var i=0;i<VM.rooms.length;i++){if(VM.rooms[i].id===mk.sceneId){idx=i;break;}}
+        if(idx<0) return;
+        var el=document.createElement('div'); el.className='vmarker'; el.setAttribute('data-scene',mk.sceneId);
+        el.style.left=(mk.x*100)+'%'; el.style.top=(mk.y*100)+'%';
+        var dot=document.createElement('div'); dot.className='dot'; dot.textContent=(idx+1);
+        var lbl=document.createElement('div'); lbl.className='lbl'; lbl.textContent=VM.rooms[idx].name;
+        el.appendChild(dot); el.appendChild(lbl);
+        el.onclick=function(){viewer.loadScene(mk.sceneId); ov.classList.remove('show');};
+        card.appendChild(el);
+      });
+      [].forEach.call(floorBar.children,function(b){b.classList.toggle('active',b.getAttribute('data-floor')===fid);});
+      markCurrent();
+    }
+    // 小地圖跟著「目前所在樓層」走
+    function renderMini(fid){
+      var fl=null; for(var i=0;i<VM.floors.length;i++){if(VM.floors[i].id===fid)fl=VM.floors[i];}
+      if(!fl) return;
+      mmImg.src=fl.image; mmDots.innerHTML='';
+      VM.markers.filter(function(mk){return mk.floorId===fid;}).forEach(function(mk){
+        var d=document.createElement('div'); d.className='mm-dot'; d.setAttribute('data-scene',mk.sceneId);
+        d.style.left=(mk.x*100)+'%'; d.style.top=(mk.y*100)+'%'; mmDots.appendChild(d);
+      });
+      mmTag.innerHTML = multi ? ('🗺 <b>'+fl.name+'</b> · 點看平面圖') : '🗺 點看平面圖';
+      markCurrent();
+    }
+    // 樓層頁籤（只有多層才顯示）
+    if(multi){
+      VM.floors.forEach(function(fl){
+        var b=document.createElement('button'); b.textContent=fl.name; b.setAttribute('data-floor',fl.id);
+        b.onclick=function(){renderFloor(fl.id);};
+        floorBar.appendChild(b);
+      });
+    } else { floorBar.style.display='none'; }
+
+    document.getElementById('minimap').onclick=function(){
+      var f=floorOfScene(viewer.getScene())||shownFloor||VM.floors[0].id;
+      renderFloor(f); ov.classList.add('show');
+    };
+    document.getElementById('planClose').onclick=function(){ov.classList.remove('show');};
+    ov.onclick=function(e){if(e.target===ov)ov.classList.remove('show');};
+
+    // 換場景時，小地圖自動切到該場景所在樓層
+    var lastMiniFloor=null;
+    viewer.on('scenechange',function(){
+      var f=floorOfScene(viewer.getScene());
+      if(f && f!==lastMiniFloor){lastMiniFloor=f; renderMini(f);}
+    });
+    var startFloor=floorOfScene(TOUR['default'].firstScene)||VM.floors[0].id;
+    lastMiniFloor=startFloor; renderMini(startFloor); renderFloor(startFloor);
+    ov.classList.add('show'); // 一打開先看平面圖
+  }
+  viewer.on('scenechange',syncActive); viewer.on('load',syncActive); syncActive();
+</script>
+</body>
+</html>
